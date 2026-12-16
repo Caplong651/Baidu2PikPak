@@ -1,11 +1,14 @@
 :host {
   all: initial;
   color-scheme: light;
-  --ink: #112d38;
-  --muted: #5e7180;
-  --accent: #06765c;
-  --line: #dfe8e9;
-  --soft: #eff9f5;
+  --ink: #202228;
+  --muted: #626773;
+  --accent: #41454f;
+  --line: #dfe2e9;
+  --soft: #edf0f5;
+  --surface: #f8f9fc;
+  --ash: linear-gradient(175deg, #444750, #2b2d34 85%);
+  --rim: inset 0 1px 0 #ffffff38, 0 1px 2px #17192126, 0 3px 7px #1719210d;
   font:
     14px/1.55 system-ui,
     'Microsoft YaHei',
@@ -38,17 +41,19 @@ button {
   padding: 7px 12px;
   cursor: pointer;
   font-weight: 550;
-  transition: background 0.12s;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
 }
 button:hover {
-  background: #edf3f4;
+  background: var(--soft);
 }
 button:disabled {
   cursor: default;
   opacity: 0.55;
 }
 :focus-visible {
-  outline: 3px solid #39bb9c;
+  outline: 2px solid #686f7d;
   outline-offset: 2px;
 }
 nav {
@@ -59,46 +64,66 @@ nav {
   bottom: 24px;
   right: 24px;
   padding: 6px;
-  box-shadow: 0 5px 28px #102b3926;
-  border: 1px solid var(--line);
-  background: white;
+  box-shadow:
+    inset 0 1px 0 white,
+    0 2px 5px #1719210d,
+    0 10px 28px #181b2621;
+  border: 1px solid #d5d9e1;
+  background: linear-gradient(180deg, #fff, #f2f4f8);
   border-radius: 19px;
   z-index: 2147483646;
 }
 nav button {
   padding: 9px;
-  color: #506772;
+  color: var(--accent);
+}
+nav .save,
+.primary {
+  background: var(--ash);
+  color: #fcfdff;
+  border: 1px solid #282b32;
+  box-shadow: var(--rim);
 }
 nav .save {
-  background: var(--ink);
-  color: white;
   padding: 6px 15px 6px 6px;
   border-radius: 13px;
   margin-right: 4px;
 }
-nav .save:hover {
-  background: #204959;
+nav .save:hover,
+.primary:hover {
+  background: linear-gradient(175deg, #373a42, #202228);
+}
+nav .save:active,
+.primary:active {
+  background: #25272e;
+  box-shadow: inset 0 2px 4px #0003;
 }
 .save svg {
   width: 30px;
   height: 30px;
 }
+.save svg rect {
+  display: none;
+}
 dialog {
   padding: 0;
   width: min(494px, calc(100vw - 24px));
   max-height: calc(100dvh - 28px);
-  border: none;
-  box-shadow: 0 22px 84px #051b3040;
+  border: 1px solid #ffffffde;
+  box-shadow:
+    0 0 0 1px #23283418,
+    0 5px 14px #17192112,
+    0 24px 70px #14172138;
   border-radius: 22px;
-  background: #fff;
+  background: linear-gradient(160deg, #fff 2%, var(--surface) 55%, #f3f5f9);
   color: var(--ink);
   font: inherit;
   overscroll-behavior: contain;
   overflow: auto;
 }
 dialog::backdrop {
-  background: #0f253d52;
-  backdrop-filter: blur(3px);
+  background: #1c1e2752;
+  backdrop-filter: blur(5px) saturate(65%);
 }
 header,
 footer,
@@ -113,7 +138,9 @@ footer,
 }
 header {
   padding: 17px 24px;
+  background: linear-gradient(180deg, #fff, #f6f7fa);
   border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 0 white;
   font-size: 16px;
   letter-spacing: -0.3px;
 }
@@ -165,14 +192,24 @@ input:not([type='checkbox']) {
   width: 100%;
   padding: 10px 12px;
   border-radius: 10px;
-  border: 1px solid #cad7db;
+  border: 1px solid #cfd3dc;
   background: white;
+  box-shadow:
+    inset 0 1px 3px #2429390a,
+    0 1px 0 white;
   line-height: 1.5;
   margin-top: 6px;
   font-weight: 400;
 }
+input:not([type='checkbox']):focus {
+  outline: none;
+  border-color: #777e8d;
+  box-shadow:
+    0 0 0 3px #656c801c,
+    inset 0 1px 3px #24293908;
+}
 input::placeholder {
-  color: #83919c;
+  color: #777d89;
 }
 input[type='checkbox'] {
   accent-color: var(--accent);
@@ -202,15 +239,19 @@ footer button {
   min-height: 42px;
   padding: 9px 20px;
 }
-.primary {
-  color: white;
-  background: var(--accent);
+#cancel {
+  color: var(--accent);
+  border: 1px solid #d7dae2;
+  background: linear-gradient(#fff, #f9fafc);
+  box-shadow: 0 1px 2px #1719210a;
 }
-.primary:hover {
-  background: #045c48;
+#cancel:hover {
+  background: var(--soft);
 }
 .path {
-  background: var(--soft);
+  background: linear-gradient(110deg, #e9ecf2, #f2f4f8);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 #ffffffab;
   padding: 13px 14px;
   border-radius: 12px;
   color: var(--accent);
@@ -227,6 +268,8 @@ footer button {
   overflow: auto;
   border-radius: 12px;
   border: 1px solid var(--line);
+  background: #ffffffed;
+  box-shadow: 0 1px 3px #20232e06;
   overscroll-behavior: contain;
 }
 .list > p {
@@ -247,7 +290,7 @@ footer button {
   border-top: 1px solid var(--line);
 }
 .row > svg {
-  color: var(--accent);
+  color: var(--muted);
 }
 .row > div {
   flex: 1;
@@ -276,12 +319,12 @@ footer button {
 }
 .crumbs svg {
   width: 14px;
-  color: #91a5a9;
+  color: #898f9a;
 }
 .loading {
   height: 4px;
   margin: 24px 0 5px;
-  background: linear-gradient(90deg, #d0f2e7, #0a956d, #d0f2e7);
+  background: linear-gradient(90deg, var(--line), var(--accent), var(--line));
   background-size: 200%;
   animation: slide 1s infinite linear;
   border-radius: 6px;

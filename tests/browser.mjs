@@ -8,7 +8,7 @@ const browser = await chromium.launch({
 });
 try {
   const page = await browser.newPage({
-    viewport: { width: 900, height: 740 },
+    viewport: { width: 1360, height: 740 },
     deviceScaleFactor: 1.5,
   });
   page.setDefaultTimeout(4000);
@@ -17,7 +17,7 @@ try {
   await page.route('**/*', (route) =>
     route.fulfill({
       contentType: 'text/html',
-      body: '<!doctype html><html lang="zh"><body style="background:#f1faf7"></body></html>',
+      body: '<!doctype html><html lang="zh"><body style="background:#eef0f5"></body></html>',
     }),
   );
   await page.goto('https://pan.baidu.com/disk/main');
@@ -93,8 +93,13 @@ try {
   assert.equal(await page.locator('.primary').isDisabled(), true);
   await fill('#suffix', '7z');
   await page.getByText('课程笔记.7z', { exact: false }).first().waitFor();
-  if (process.argv.includes('--preview'))
-    await page.locator('dialog').screenshot({ path: 'assets/preview.png' });
+  if (process.argv.includes('--preview')) {
+    const box = await page.locator('dialog').boundingBox();
+    await page.screenshot({
+      path: 'assets/preview.png',
+      clip: { x: box.x - 36, y: box.y - 30, width: box.width + 72, height: box.height + 72 },
+    });
+  }
   await click('取消');
   assert.equal(
     await page.evaluate(() =>
