@@ -22,9 +22,28 @@ export function escape(value) {
   );
 }
 
+// Shadow DOM retargets composed events to the host. Stop the drive's file
+// shortcuts in capture, but leave the browser's native edit action intact.
+function isolatePaste(host, root) {
+  function guard(event) {
+    if (event.target !== host || !root.activeElement?.matches('input:not([type=checkbox])')) return;
+    if (event.type === 'beforeinput' && event.inputType !== 'insertFromPaste') return;
+    if (event.type === 'keydown' || event.type === 'keyup') {
+      const shortcut =
+        (event.ctrlKey || event.metaKey) && ['a', 'v'].includes(event.key.toLowerCase());
+      if (!shortcut && !(event.shiftKey && event.key === 'Insert')) return;
+    }
+    event.stopImmediatePropagation();
+  }
+  for (const type of ['keydown', 'keyup', 'paste', 'beforeinput', 'contextmenu']) {
+    window.addEventListener(type, guard, true);
+  }
+}
+
 export function mount(actions) {
   const host = document.createElement('div');
   const root = host.attachShadow({ mode: 'closed' });
+  isolatePaste(host, root);
   root.innerHTML = `<style>${styles}</style>
     <nav aria-label="Baidu2PikPak">
       <button class="save" data-action="save">${logo}存到 PikPak</button>
@@ -46,8 +65,12 @@ export function mount(actions) {
   const attach = () => {
     if (!host.isConnected) document.body.append(host);
   };
-  attach();
-  new MutationObserver(attach).observe(document.body, { childList: true });
+  const observe = () => {
+    attach();
+    new MutationObserver(attach).observe(document.body, { childList: true });
+  };
+  if (document.body) observe();
+  else document.addEventListener('DOMContentLoaded', observe, { once: true });
   const dialog = root.querySelector('dialog');
   const find = (selector) => dialog.querySelector(selector);
   dialog.addEventListener('cancel', (event) => {

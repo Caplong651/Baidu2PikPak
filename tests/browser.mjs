@@ -1,5 +1,6 @@
 // Run the built installer in a disposable browser context. No cloud requests.
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 
 const browser = await chromium.launch({
@@ -20,8 +21,7 @@ try {
       body: '<!doctype html><html lang="zh"><body style="background:#eef0f5"></body></html>',
     }),
   );
-  await page.goto('https://pan.baidu.com/disk/main');
-  await page.evaluate(() => {
+  function setupDrive() {
     // Expose the test fixture's shadow tree to Playwright.
     const attach = Element.prototype.attachShadow;
     Element.prototype.attachShadow = function () {
@@ -70,17 +70,61 @@ try {
       else throw Error('Unexpected request ' + path);
       opts.onload({ status: result.error ? 502 : 200, responseText: JSON.stringify(result) });
     };
+  }
+  const installer = await readFile('dist/Baidu2PikPak.user.js', 'utf8');
+  await page.addInitScript({ content: `(${setupDrive.toString()})();\n${installer}` });
+  await page.goto('https://pan.baidu.com/disk/main');
+  // Simulate the drive's global file-paste shortcut, including capture listeners.
+  await page.evaluate(() => {
+    window.driveEvents = [];
+    function intercept(event) {
+      if (event.type === 'keydown' && !(event.ctrlKey && event.key.toLowerCase() === 'v')) return;
+      if (event.type === 'beforeinput' && event.inputType !== 'insertFromPaste') return;
+      driveEvents.push(event.type);
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+    for (const type of ['keydown', 'paste', 'beforeinput', 'contextmenu']) {
+      window.addEventListener(type, intercept, true);
+      document.addEventListener(type, intercept, true);
+    }
   });
-  await page.addScriptTag({ path: 'dist/Baidu2PikPak.user.js' });
   const click = (name) => page.getByRole('button', { name, exact: true }).click();
   const fill = (selector, text) => page.locator(selector).fill(text);
   const submit = () => click('存到 PikPak');
   assert.equal(await page.evaluate(() => requests.length), 0);
   await click('设置');
   await fill('#endpoint', 'https://relay.example');
-  await fill('#secret', 'demo-key');
+  const secret = page.locator('#secret');
+  await fill('#secret', 'replace-me');
+  await secret.press('Control+a');
+  await page.context().grantPermissions(['clipboard-write']);
+  await page.evaluate(() => navigator.clipboard.writeText('demo-key'));
+  await secret.press('Control+v');
+  assert.equal(await secret.inputValue(), 'demo-key');
+  // Context-menu paste has no preceding keydown.
+  await fill('#secret', '');
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', commands: ['Paste'] });
+  assert.equal(await secret.inputValue(), 'demo-key');
+  assert.equal(
+    await secret.evaluate((el) =>
+      el.dispatchEvent(
+        new MouseEvent('contextmenu', {
+          bubbles: true,
+          cancelable: true,
+          composed: true,
+        }),
+      ),
+    ),
+    true,
+  );
+  assert.deepEqual(await page.evaluate(() => driveEvents), []);
   await fill('#app', 'example');
   await click('测试连接并保存');
+  assert.equal(await page.evaluate(() => storage.settings.apiKey), 'demo-key');
+  await page.keyboard.press('Control+v');
+  assert.deepEqual(await page.evaluate(() => driveEvents.splice(0)), ['keydown']);
   await page.evaluate(() => {
     storage.authorization = { token: 'test-only', appKey: 'example' };
   });

@@ -2,7 +2,7 @@
 // @name           Baidu2PikPak
 // @namespace      https://github.com/Caplong651/Baidu2PikPak
 // @author         Caplong651
-// @version        1.0.1
+// @version        1.0.2
 // @description    选中百度网盘文件，直接转存到你的 PikPak 文件夹。
 // @homepageURL    https://github.com/Caplong651/Baidu2PikPak
 // @license        AGPL-3.0-or-later
@@ -19,7 +19,7 @@
 // @connect        pan.baidu.com
 // @connect        workers.dev
 // @noframes
-// @run-at         document-idle
+// @run-at         document-start
 // @grant          unsafeWindow
 // @grant          GM_xmlhttpRequest
 // @grant          GM_getValue
@@ -60,9 +60,24 @@
       (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]
     );
   }
+  function isolatePaste(host, root) {
+    function guard(event) {
+      if (event.target !== host || !root.activeElement?.matches("input:not([type=checkbox])")) return;
+      if (event.type === "beforeinput" && event.inputType !== "insertFromPaste") return;
+      if (event.type === "keydown" || event.type === "keyup") {
+        const shortcut = (event.ctrlKey || event.metaKey) && ["a", "v"].includes(event.key.toLowerCase());
+        if (!shortcut && !(event.shiftKey && event.key === "Insert")) return;
+      }
+      event.stopImmediatePropagation();
+    }
+    for (const type of ["keydown", "keyup", "paste", "beforeinput", "contextmenu"]) {
+      window.addEventListener(type, guard, true);
+    }
+  }
   function mount(actions) {
     const host = document.createElement("div");
     const root = host.attachShadow({ mode: "closed" });
+    isolatePaste(host, root);
     root.innerHTML = `<style>${ui_default}</style>
     <nav aria-label="Baidu2PikPak">
       <button class="save" data-action="save">${icon_default}存到 PikPak</button>
@@ -81,8 +96,12 @@
     const attach = () => {
       if (!host.isConnected) document.body.append(host);
     };
-    attach();
-    new MutationObserver(attach).observe(document.body, { childList: true });
+    const observe = () => {
+      attach();
+      new MutationObserver(attach).observe(document.body, { childList: true });
+    };
+    if (document.body) observe();
+    else document.addEventListener("DOMContentLoaded", observe, { once: true });
     const dialog = root.querySelector("dialog");
     const find = (selector) => dialog.querySelector(selector);
     dialog.addEventListener("cancel", (event) => {

@@ -46,7 +46,7 @@ const metadata = [
   ['connect', 'pan.baidu.com'],
   ['connect', personal ? new URL(defaults.workerUrl).hostname : 'workers.dev'],
   ['noframes', ''],
-  ['run-at', 'document-idle'],
+  ['run-at', 'document-start'],
   ...grants.map((name) => ['grant', name]),
 ];
 const header = [
