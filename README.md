@@ -11,7 +11,7 @@ Baidu2PikPak 由一个浏览器用户脚本和一个自托管的 Cloudflare Work
 
 **推荐让 AI 帮你配置。** 用可以操作本机文件和终端的 AI 打开仓库，把下面这段话发给它。
 
-> 请阅读并执行 `.agents/skills/baidu2pikpak-setup/SKILL.md`，帮我部署并安装 Baidu2PikPak。能自动完成的步骤请直接做，只在需要我登录、授权或申请密钥时告诉我怎么操作。让我把密钥填进本地配置文件，填完后继续验证。
+> 请阅读并执行 `.agents/skills/baidu2pikpak-setup/SKILL.md`，通过命令行或 API 帮我配置 Baidu2PikPak。需要操作浏览器或桌面时，请给我链接和具体步骤，由我操作。完成后请继续配置和验证。
 
 AI 会生成本地 `.private/config.json`，自动补齐可获取的信息。你只需填写提示缺少的字段，保存后回复「已填好」。[查看各字段来源](INSTALL.md#配置文件怎么填) · [空白模板](config.example.json)
 

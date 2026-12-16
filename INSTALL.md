@@ -6,9 +6,9 @@
 
 用能操作本机文件和终端的 AI 打开项目，发送下面这段话。支持项目技能的 Codex 也可以直接调用 `$baidu2pikpak-setup`。
 
-> 请阅读并执行 [.agents/skills/baidu2pikpak-setup/SKILL.md](.agents/skills/baidu2pikpak-setup/SKILL.md)，帮我完成 Baidu2PikPak 部署和安装。能代办的步骤都请直接做。需要我登录或申请密钥时，请打开对应页面，告诉我填进本地配置的哪个字段。等我填好后继续验证，不要在聊天中显示密钥。
+> 请阅读并执行 [.agents/skills/baidu2pikpak-setup/SKILL.md](.agents/skills/baidu2pikpak-setup/SKILL.md)，通过命令行或 API 帮我配置 Baidu2PikPak。需要操作浏览器或桌面时，请给我链接和具体步骤，由我操作。完成后请继续配置和验证，不要在聊天中显示密钥。
 
-AI 会安装依赖、创建配置、检查可用账号和令牌。遇到需要你确认的步骤时，在网站完成授权，或按照提示编辑 **`.private/config.json`** 并保存，回复「已填好」即可。密钥不用发给 AI。
+AI 会通过命令行或 API 安装依赖、创建配置、检查账号、部署服务并生成个人脚本。打开网页、登录授权、在编辑器里补填密钥和导入浏览器脚本都由你自己完成。按提示保存 **`.private/config.json`** 后回复「已填好」，无需把密钥发给 AI。
 
 ## 配置文件怎么填
 
