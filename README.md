@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/icon.svg" width="76" alt=""></p>
 <h1 align="center">Baidu2PikPak</h1>
 <p align="center">在百度网盘勾选文件，直接保存到自己的 PikPak 云盘。</p>
-<p align="center"><a href="INSTALL.md">部署与安装</a> · <a href="dist/Baidu2PikPak.user.js">通用脚本</a> · <a href="#常见问题">常见问题</a></p>
+<p align="center"><a href=".agents/skills/baidu2pikpak-setup/SKILL.md">AI 配置助手</a> · <a href="INSTALL.md">部署与安装</a> · <a href="dist/Baidu2PikPak.user.js">通用脚本</a> · <a href="#常见问题">常见问题</a></p>
 
 Baidu2PikPak 由一个浏览器用户脚本和一个自托管的 Cloudflare Worker 组成。浏览器负责选文件和提交任务，PikPak 通过 Worker 从百度网盘拉取文件。**等这一批任务提交完，就可以关闭页面和电脑**，无需先下载到本地再上传。
 
@@ -9,7 +9,13 @@ Baidu2PikPak 由一个浏览器用户脚本和一个自托管的 Cloudflare Work
 
 ## 第一次使用
 
-准备好 [Tampermonkey](https://www.tampermonkey.net/)、Cloudflare 账号、百度网盘开放平台应用和 PikPak 个人访问令牌。每位使用者都需要自己的 Worker。项目没有内置公共中转服务。
+**推荐让 AI 帮你配置。** 用可以操作本机文件和终端的 AI 打开仓库，把下面这段话发给它。
+
+> 请阅读并执行 `.agents/skills/baidu2pikpak-setup/SKILL.md`，帮我部署并安装 Baidu2PikPak。能自动完成的步骤请直接做，只在需要我登录、授权或申请密钥时告诉我怎么操作。让我把密钥填进本地配置文件，填完后继续验证。
+
+AI 会生成本地 `.private/config.json`，自动补齐可获取的信息。你只需填写提示缺少的字段，保存后回复「已填好」。[查看各字段来源](INSTALL.md#配置文件怎么填) · [空白模板](config.example.json)
+
+每位使用者需要自己的 Cloudflare Worker、可用的百度网盘开放平台应用和 PikPak 个人访问令牌。百度正式应用的申请可能需要企业认证。也可以按以下步骤手动安装。
 
 1. 按[安装指南](INSTALL.md)部署 Worker，配置密钥，安装用户脚本。
 2. 打开[百度网盘](https://pan.baidu.com/disk/main)，点击右下角的设置图标，选择 **测试连接并保存**。
@@ -54,6 +60,11 @@ Baidu2PikPak 由一个浏览器用户脚本和一个自托管的 Cloudflare Work
 
 | 命令 | 用途 |
 | --- | --- |
+| `npm run config:init` | 创建或迁移本地配置，复用已有密钥 |
+| `npm run config:check` | 检查账号和配置，自动补齐已验证的本地授权信息 |
+| `npm run setup` | 部署 Worker、写入密钥、验证连接并生成个人脚本 |
+| `npm run configure` | 更新已有服务的密钥、验证连接并重建个人脚本 |
+| `npm run config:verify` | 只读检查线上服务和 PikPak 文件读取权限 |
 | `npm run build` | 生成无个人配置的 `dist/Baidu2PikPak.user.js` |
 | `npm test` | 构建通用脚本，运行授权、命名、Worker 和中转测试 |
 | `npm run test:browser` | 使用已安装的 Chrome 和模拟接口，验证桌面与窄屏操作。Edge 用户可将 `BROWSER_CHANNEL` 设为 `msedge` |

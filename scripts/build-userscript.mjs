@@ -1,6 +1,7 @@
 import { build } from 'esbuild';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { initialize, personalDefaults } from './config.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 process.chdir(root);
@@ -8,11 +9,7 @@ const { version } = JSON.parse(await readFile('package.json', 'utf8'));
 const personal = process.argv.includes('--personal');
 const defaults = {};
 if (personal) {
-  const { workerUrl, apiKey, appKey } = JSON.parse(
-    await readFile('.private/client-config.json', 'utf8'),
-  );
-  if (!workerUrl || !apiKey || !appKey) throw Error('请先执行 npm run configure');
-  Object.assign(defaults, { workerUrl, apiKey, appKey });
+  Object.assign(defaults, personalDefaults(await initialize()));
 }
 const source = 'https://github.com/Caplong651/Baidu2PikPak';
 const icon = (await readFile('assets/icon.svg')).toString('base64');

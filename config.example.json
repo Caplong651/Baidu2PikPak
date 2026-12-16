@@ -1,0 +1,10 @@
+{
+  "baiduAppKey": "",
+  "pikpakToken": "",
+  "cloudflareAccountId": "",
+  "cloudflareApiToken": "",
+  "workerName": "baidu2pikpak",
+  "workerUrl": "",
+  "apiKey": "",
+  "encryptionKey": ""
+}

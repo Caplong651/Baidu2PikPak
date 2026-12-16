@@ -1,0 +1,4 @@
+interface:
+  display_name: "Baidu2PikPak 配置助手"
+  short_description: "自动配置百度网盘到 PikPak 的转存服务、检查授权并生成个人脚本"
+  default_prompt: "请用 $baidu2pikpak-setup 帮我配置此项目，自动完成可以代办的步骤，只在需要我授权或申请密钥时提示我。"

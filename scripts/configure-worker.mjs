@@ -1,74 +1,54 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { homedir } from 'node:os';
-import { join } from 'node:path';
-import { createInterface } from 'node:readline/promises';
-import { fileURLToPath } from 'node:url';
-import { workerOrigin } from '../shared/endpoint.js';
+import { configPath, initialize, problems, root, saveConfig } from './config.mjs';
 
-process.chdir(fileURLToPath(new URL('../', import.meta.url)));
-async function optional(path) {
-  try {
-    return JSON.parse(await readFile(path, 'utf8'));
-  } catch (e) {
-    if (e.code === 'ENOENT') return {};
-    throw new Error('请检查 JSON 配置文件 ' + path);
+async function run(mode) {
+  if (!['init', 'check', 'verify', 'setup', 'configure'].includes(mode))
+    throw Error('请选择 init、check、verify、setup 或 configure。');
+  const config = await initialize();
+  console.log('本地配置：' + configPath);
+  if (mode === 'init') {
+    console.log(
+      '已保留现有配置，补齐首次部署所需的随机密钥。运行 npm run config:check 检查账号和待填字段。',
+    );
+    return;
   }
-}
-const clientPath = '.private/client-config.json';
-const serverPath = '.private/server-config.json';
-const client = await optional(clientPath);
-const server = await optional(serverPath);
-const token =
-  process.env.PIKPAK_TOKEN || (await optional(join(homedir(), '.pikpak', '.pat.json'))).token;
-if (!token?.trim()) throw Error('请设置环境变量 PIKPAK_TOKEN 或先登录 PikPak CLI，详见 INSTALL.md');
-const input = createInterface({ input: process.stdin, output: process.stdout });
-try {
-  client.workerUrl = workerOrigin(
-    process.env.WORKER_URL ||
-      client.workerUrl ||
-      (await input.question('已部署的 Worker 地址（https://…） ')).trim(),
-  );
-  client.appKey =
-    process.env.BAIDU_APP_KEY ||
-    client.appKey ||
-    (await input.question('百度网盘应用的 AppKey ')).trim();
-} finally {
-  input.close();
-}
-if (!/^[a-zA-Z0-9_-]+$/.test(client.appKey)) throw Error('百度 AppKey 格式无效');
-const deployment = JSON.parse(await readFile('wrangler.jsonc', 'utf8'));
-if (
-  client.workerUrl.endsWith('.workers.dev') &&
-  new URL(client.workerUrl).hostname.split('.')[0] !== deployment.name
-) {
-  throw Error('Worker 地址和 wrangler.jsonc 中的 name 不匹配，请先核对目标。');
-}
-client.apiKey ||= randomBytes(32).toString('hex');
-server.encryptionKey ||= randomBytes(32).toString('base64url');
-await mkdir('.private', { recursive: true, mode: 0o700 });
-for (const [path, value] of [
-  [clientPath, client],
-  [serverPath, server],
-]) {
-  await writeFile(path, JSON.stringify(value, null, 2) + '\n', { mode: 0o600 });
-}
-const secrets = {
-  ADMIN_KEY: client.apiKey,
-  RELAY_ENCRYPTION_KEY: server.encryptionKey,
-  PIKPAK_TOKEN: token.trim(),
-};
-const result = spawnSync(
-  process.execPath,
-  ['node_modules/wrangler/bin/wrangler.js', 'secret', 'bulk'],
-  {
-    input: JSON.stringify(secrets),
-    stdio: ['pipe', 'inherit', 'inherit'],
+  const { checkAccount, checkPikPak, publish, verify } = await import('./services.mjs');
+  if (mode === 'verify') {
+    await verify(config);
+    console.log('服务检查通过，Worker 已通过鉴权并可读取 PikPak 文件。');
+    return;
+  }
+  const before = JSON.stringify(config);
+  const failures = problems(config);
+  for (const [label, check] of [
+    ['PikPak', checkPikPak],
+    ['Cloudflare', checkAccount],
+  ]) {
+    try {
+      await check(config);
+      console.log(label + ' 检查通过。');
+    } catch (error) {
+      failures.push(label + '：' + error.message);
+    }
+  }
+  if (before !== JSON.stringify(config)) await saveConfig(config);
+  if (failures.length) throw Error(failures.map((message) => '• ' + message).join('\n'));
+  console.log('部署前检查通过。百度应用授权和云下载写入能力需在首次转存时验证。');
+  if (mode === 'check') return;
+  await publish(config, mode, saveConfig);
+  console.log('Worker 密钥已写入，正在检查服务。');
+  await verify(config);
+  console.log('Worker 鉴权和 PikPak 读取验证通过。');
+  const build = spawnSync(process.execPath, ['scripts/build-userscript.mjs', '--personal'], {
+    cwd: root,
+    stdio: 'inherit',
     windowsHide: true,
-    timeout: 120000,
-  },
-);
-if (result.status !== 0)
-  throw Error('写入 Cloudflare Secrets 失败，检查 Wrangler 登录和部署后重试。');
-console.log('已完成配置。运行 npm run build:personal 生成个人安装包。');
+  });
+  if (build.status !== 0)
+    throw Error('个人脚本生成失败，请检查依赖后运行 npm run build:personal。');
+}
+
+run(process.argv[2] || 'configure').catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

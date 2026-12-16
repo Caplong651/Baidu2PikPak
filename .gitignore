@@ -10,6 +10,8 @@ node_modules/
 relay-state.json
 secrets.json
 .private/
+config.json
+!config.example.json
 
 # Local logs
 *.log

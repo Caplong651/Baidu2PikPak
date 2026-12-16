@@ -9,8 +9,12 @@
     "build:personal": "node scripts/build-userscript.mjs --personal",
     "test": "npm run build && node --test tests/*.test.mjs",
     "test:browser": "npm run build && node tests/browser.mjs",
-    "configure": "node scripts/configure-worker.mjs",
-    "deploy": "wrangler deploy",
+    "config:init": "node scripts/configure-worker.mjs init",
+    "config:check": "node scripts/configure-worker.mjs check",
+    "config:verify": "node scripts/configure-worker.mjs verify",
+    "setup": "node scripts/configure-worker.mjs setup",
+    "configure": "node scripts/configure-worker.mjs configure",
+    "deploy": "npm run setup",
     "check:worker": "wrangler deploy --dry-run",
     "format": "prettier --write userscript worker scripts shared tests"
   },
@@ -22,6 +26,7 @@
     "esbuild": "0.28.2",
     "playwright-core": "1.60.0",
     "prettier": "3.8.1",
+    "undici": "7.30.2",
     "wrangler": "4.171.0"
   }
 }
