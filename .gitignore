@@ -1,0 +1,25 @@
+# Dependencies and local deployment caches
+node_modules/
+.wrangler/
+
+# Local credentials and private relay access links
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+relay-state.json
+secrets.json
+.private/
+
+# Local logs
+*.log
+
+*.personal.user.js
+*.local.*
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+coverage/
+playwright-report/
+test-results/

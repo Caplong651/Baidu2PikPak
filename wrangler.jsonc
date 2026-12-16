@@ -1,0 +1,9 @@
+{
+  "name": "baidu2pikpak",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-05-01",
+  "workers_dev": true,
+  "observability": {
+    "enabled": false
+  }
+}

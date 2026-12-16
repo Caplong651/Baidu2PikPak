@@ -1,0 +1,27 @@
+{
+  "name": "baidu2pikpak",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-userscript.mjs",
+    "build:userscript": "npm run build",
+    "build:personal": "node scripts/build-userscript.mjs --personal",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "test:browser": "npm run build && node tests/browser.mjs",
+    "configure": "node scripts/configure-worker.mjs",
+    "deploy": "wrangler deploy",
+    "check:worker": "wrangler deploy --dry-run",
+    "format": "prettier --write userscript worker scripts shared tests"
+  },
+  "license": "AGPL-3.0-or-later",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.60.0",
+    "prettier": "3.8.1",
+    "wrangler": "4.171.0"
+  }
+}
