@@ -15,7 +15,7 @@ Baidu2PikPak 由一个浏览器用户脚本和一个自托管的 Cloudflare Work
 
 AI 会生成本地 `.private/config.json`，自动补齐可获取的信息。你只需填写提示缺少的字段，保存后回复「已填好」。[查看各字段来源](INSTALL.md#配置文件怎么填) · [空白模板](config.example.json)
 
-每位使用者需要自己的 Cloudflare Worker、可用的百度网盘开放平台应用和 PikPak 个人访问令牌。百度正式应用的申请可能需要企业认证。也可以按以下步骤手动安装。
+每位使用者需要自己的 Cloudflare Worker、可用的百度网盘开放平台应用和 PikPak 个人访问令牌。自用可先尝试[申请个人应用](INSTALL.md#申请百度网盘个人应用)，实际权限以首次授权和转存结果为准。也可以按以下步骤手动安装。
 
 1. 按[安装指南](INSTALL.md)部署 Worker，配置密钥，安装用户脚本。
 2. 打开[百度网盘](https://pan.baidu.com/disk/main)，点击右下角的设置图标，选择 **测试连接并保存**。

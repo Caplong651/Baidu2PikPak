@@ -25,7 +25,15 @@ AI 会通过命令行或 API 安装依赖、创建配置、检查账号、部署
 | `apiKey` | 自动生成的连接密钥，供脚本和 Worker 的 `ADMIN_KEY` 使用。 |
 | `encryptionKey` | 自动生成的临时链接加密密钥，只用于 Worker 的 `RELAY_ENCRYPTION_KEY`。 |
 
-百度应用需支持文件信息与下载链接接口，OAuth 简化模式使用 `response_type=token`、`redirect_uri=oob` 和 `basic,netdisk`。按[百度官方接入说明](https://github.com/baidu-netdisk/mcp#readme)，正式申请可能需要企业开发者资格。没有可用应用时无法完成百度授权。PikPak 令牌权限与有效期见[官方 FAQ](https://mypikpak.com/zh-CN/faq)。
+PikPak 令牌权限与有效期见[官方 FAQ](https://mypikpak.com/zh-CN/faq)。
+
+## 申请百度网盘个人应用
+
+1. 用存放文件的百度账号打开[个人应用列表](https://pan.baidu.com/union/console/applist?from=person)，按提示完成开发者注册。已有可用应用时，点「编辑」进入详情，跳到第 3 步。
+2. 点「创建应用」，自选名称，类别选「软件」，用途选「个人使用」，按页面要求保存或提交。若显示「待确认用途」，点「编辑」确认用途。
+3. 在应用详情的「应用凭证」里复制 **AppKey**，填入本机 `.private/config.json` 的 `baiduAppKey`。无需提供 AppID、SecretKey 或 SignKey。脚本采用 OAuth 简化模式，使用 `response_type=token`、`redirect_uri=oob` 和 `basic,netdisk`，初次配置可先保留回调设置原样。
+
+「已上线，仅限个人场景使用」表示个人应用已上线。请在安装后用一个小文件验证授权、获取下载链接和实际转存。若账号没有个人入口或提示需要企业认证，请按平台提示办理。没有可用应用时无法完成百度授权。
 
 ## 手动部署
 
