@@ -29,8 +29,8 @@ try {
     };
     window.unsafeWindow = window;
     window.rows = [
-      { filename: '课程笔记.dat', fs_id: 1, size: 8420000 },
-      { filename: '设计素材.dat', fs_id: 2, size: 214000000 },
+      { filename: '课程笔记.pdf', fs_id: 1, size: 8420000 },
+      { filename: '设计素材.zip', fs_id: 2, size: 214000000 },
     ];
     window.require = () => ({ instanceForSystem: { list: { getSelected: () => window.rows } } });
     window.storage = {};
@@ -133,10 +133,8 @@ try {
   await click('课程资料');
   await page.locator('#remember').check();
   await click('保存到这里');
-  await fill('#suffix', '../');
-  assert.equal(await page.locator('.primary').isDisabled(), true);
-  await fill('#suffix', '7z');
-  await page.getByText('课程笔记.7z', { exact: false }).first().waitFor();
+  await page.getByText('课程笔记.pdf', { exact: true }).first().waitFor();
+  assert.equal(await page.locator('#suffix').count(), 0);
   if (process.argv.includes('--preview')) {
     const box = await page.locator('dialog').boundingBox();
     await page.screenshot({
@@ -152,8 +150,6 @@ try {
     false,
   );
   await submit();
-  assert.equal(await page.locator('#suffix').inputValue(), '');
-  await fill('#suffix', '.7z');
   await click('开始转存');
   await page.getByText('示例错误').waitFor();
   const sent = await page.evaluate(() =>
@@ -162,15 +158,15 @@ try {
   assert.deepEqual(
     sent.map((body) => [body.name, body.extension, body.parentId, body.cookie]),
     [
-      ['课程笔记.dat', '.7z', 'archive', undefined],
-      ['设计素材.dat', '.7z', 'archive', undefined],
+      ['课程笔记.pdf', undefined, 'archive', undefined],
+      ['设计素材.zip', undefined, 'archive', undefined],
     ],
   );
   await click('刷新进度');
   await page.getByText('已保存', { exact: true }).waitFor();
   await page.getByText('关闭', { exact: true }).click();
   const history = await page.evaluate(() => storage.history);
-  assert.equal(history[0].name, '课程笔记.7z');
+  assert.equal(history[0].name, '课程笔记.pdf');
   assert.equal(history.length, 1);
   assert.doesNotMatch(JSON.stringify(history), /test-only|access_token|demo-key/);
   await page.setViewportSize({ width: 360, height: 640 });

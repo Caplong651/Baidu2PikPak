@@ -1,7 +1,6 @@
 import { escape as esc, icon } from './ui.js';
 import { worker, settings } from './client.js';
 import { workerOrigin } from '../shared/endpoint.js';
-import { normalizeExtension, previewNames } from '../shared/filenames.js';
 
 export function destination(trail) {
   return ['PikPak', ...trail.map((item) => item.name)].join(' / ');
@@ -128,39 +127,16 @@ function sizeLabel(bytes) {
   );
 }
 
-export function options(ui, files, trail) {
-  const names = files.map((file) => file.name);
+export function confirmTransfer(ui, files, trail) {
+  const rows = files.map(
+    ({ name, size }) =>
+      `<div class="row">${icon('file')}<div>${esc(name)}</div><small>${sizeLabel(size)}</small></div>`,
+  );
   return ui.prompt({
     title: '确认转存',
     confirm: '开始转存 ' + icon('arrow'),
     html: `<div class="path">${icon('folder')}${esc(destination(trail))}</div>
-      <label class="field">修改后缀<span>可选 · 仅本次生效</span>
-        <input id="suffix" maxlength="40" autocomplete="off" placeholder="留空保持原名，例如 7z 或 .zip">
-      </label>
-      <small>替换最后一段后缀，只改保存名称，文件内容不变。</small>
-      <div class="line"><b>文件预览</b><small>${names.length} 个文件</small></div>
-      <div id="preview" class="list"></div>`,
-    setup({ find, error, ok }) {
-      const field = find('#suffix');
-      field.oninput = () => {
-        try {
-          const planned = previewNames(names, field.value);
-          find('#preview').innerHTML = planned
-            .map(
-              ({ name, originalName }, i) =>
-                `<div class="row">${icon('file')}<div>${esc(name)}${name === originalName ? '' : `<small>原名 ${esc(originalName)}</small>`}</div><small>${sizeLabel(files[i].size)}</small></div>`,
-            )
-            .join('');
-          error('');
-          ok.disabled = false;
-        } catch (e) {
-          find('#preview').textContent = '';
-          error(e.message);
-          ok.disabled = true;
-        }
-      };
-      field.oninput();
-    },
-    submit: (find) => ({ extension: normalizeExtension(find('#suffix').value) }),
+      <div class="line"><b>文件预览</b><small>${files.length} 个文件</small></div>
+      <div class="list">${rows.join('')}</div>`,
   });
 }

@@ -1,7 +1,7 @@
 import { mount, escape } from './ui.js';
 import { settings } from './client.js';
 import { selection, acceptAuthorization, links, loginCookie } from './baidu.js';
-import { chooseFolder, configure, options } from './views.js';
+import { chooseFolder, configure, confirmTransfer } from './views.js';
 import { history, submitFiles } from './tasks.js';
 
 async function connected(ui) {
@@ -15,12 +15,11 @@ async function transfer(ui) {
   if (!config) return;
   if (config.askFolder) config = await chooseFolder(ui, config);
   if (!config) return;
-  const plan = await options(ui, files, config.trail);
-  if (!plan) return;
+  if (!(await confirmTransfer(ui, files, config.trail))) return;
   ui.loading('获取百度下载链接', '如有授权页面打开，请在新标签页确认。');
   const sources = await links(files, config.appKey);
   const cookie = config.withCookie ? await loginCookie() : '';
-  const results = await submitFiles(config, files, sources, plan.extension, cookie, (index, name) =>
+  const results = await submitFiles(config, files, sources, cookie, (index, name) =>
     ui.loading(`正在提交 ${index} / ${files.length}`, name),
   );
   await history(ui, config, results);

@@ -1,5 +1,4 @@
 import { HttpError } from './http.js';
-import { normalizeExtension, replaceExtension } from '../shared/filenames.js';
 function allowedUrl(value) {
   let url;
   try {
@@ -34,13 +33,6 @@ function validateTransfer(body) {
   ) {
     throw new HttpError(400, '文件名无效');
   }
-  let extension, name;
-  try {
-    extension = normalizeExtension(body.extension);
-    name = replaceExtension(body.name, extension);
-  } catch (error) {
-    throw new HttpError(400, error.message);
-  }
   if (typeof body.url !== 'string' || body.url.length > 9000)
     throw new HttpError(400, '下载地址过长或无效');
   allowedUrl(body.url);
@@ -65,9 +57,7 @@ function validateTransfer(body) {
   return {
     v: 1,
     url: body.url,
-    name,
-    originalName: body.name,
-    extension,
+    name: body.name,
     ua,
     cookie,
     exp: Date.now() + ttl * 1000,
@@ -133,21 +123,6 @@ async function relay(request, data) {
       'Last-Modified',
     ]) {
       if (upstream.headers.has(name)) output.set(name, upstream.headers.get(name));
-    }
-    if (upstream.ok && data.extension) {
-      const archiveTypes = {
-        '7z': 'application/x-7z-compressed',
-        zip: 'application/zip',
-        rar: 'application/vnd.rar',
-        tar: 'application/x-tar',
-        gz: 'application/gzip',
-        tgz: 'application/gzip',
-        bz2: 'application/x-bzip2',
-        xz: 'application/x-xz',
-        zst: 'application/zstd',
-      };
-      const suffix = data.extension.split('.').pop().toLowerCase();
-      output.set('Content-Type', archiveTypes[suffix] || 'application/octet-stream');
     }
     if (upstream.ok)
       output.set(

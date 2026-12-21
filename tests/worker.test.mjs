@@ -450,15 +450,15 @@ test('deleted or invalid destinations fail without silently saving elsewhere', a
   );
 });
 
-test('suffix override reaches PikPak and relay headers without changing the downloaded bytes', async () => {
+test('legacy extension input cannot change the source name, MIME type or bytes', async () => {
   let target;
   await withFetch(
     apiMock((body) => {
-      assert.equal(body.name, '伪装的压缩包.7z');
+      assert.equal(body.name, '笔记.TXT');
       target = body.url.url;
-      assert.ok(new URL(target).pathname.endsWith(encodeURIComponent('伪装的压缩包.7z')));
+      assert.ok(new URL(target).pathname.endsWith(encodeURIComponent('笔记.TXT')));
     }),
-    () => create({ name: '伪装的压缩包.txt', extension: '7z' }),
+    () => create({ name: '笔记.TXT', extension: '7z' }),
   );
   const originalBytes = new Uint8Array([0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c, 0, 4]);
   await withFetch(
@@ -476,33 +476,20 @@ test('suffix override reaches PikPak and relay headers without changing the down
         env,
       );
       assert.equal(response.status, 206);
-      assert.equal(response.headers.get('Content-Type'), 'application/x-7z-compressed');
+      assert.equal(response.headers.get('Content-Type'), 'text/plain');
       assert.ok(
-        response.headers.get('Content-Disposition').includes(encodeURIComponent('伪装的压缩包.7z')),
+        response.headers.get('Content-Disposition').includes(encodeURIComponent('笔记.TXT')),
       );
       assert.deepEqual([...new Uint8Array(await response.arrayBuffer())], [...originalBytes]);
     },
   );
 });
 
-test('empty extension leaves the original name unchanged and invalid overrides are rejected', async () => {
-  await withFetch(
-    apiMock((body) => assert.equal(body.name, '课程.TAR')),
-    () => create({ name: '课程.TAR', extension: '' }),
-  );
-  await withFetch(
-    () => {
-      throw Error('Invalid extension must not create a task');
-    },
-    async () => {
-      for (const extension of ['../7z', '..zip', 'bad ext', null]) {
-        assert.equal((await worker.fetch(post(transfer({ extension })), env)).status, 400);
-      }
-      assert.equal(
-        (await worker.fetch(post(transfer({ name: 'a'.repeat(255), extension: 'zip' })), env))
-          .status,
-        400,
-      );
-    },
-  );
+test('preserves exact names including compound extensions and dotfiles', async () => {
+  for (const name of ['课程.TAR', '资料.tar.gz', '.hidden', '笔记', 'a'.repeat(255)]) {
+    await withFetch(
+      apiMock((body) => assert.equal(body.name, name)),
+      () => create({ name }),
+    );
+  }
 });

@@ -1,37 +1,28 @@
 import { worker } from './client.js';
 import { destination } from './views.js';
 import { escape as esc, icon } from './ui.js';
-import { previewNames } from '../shared/filenames.js';
 
 export function recent() {
   return GM_getValue('history', []).slice(0, 30);
 }
 
 function remember(task) {
-  const { id, name, originalName, phase, progress, folder } = task;
+  const { id, name, phase, progress, folder } = task;
   const previous = GM_getValue('history', []).filter((item) => item.id !== id);
-  GM_setValue(
-    'history',
-    [{ id, name, originalName, phase, progress, folder }, ...previous].slice(0, 200),
-  );
+  GM_setValue('history', [{ id, name, phase, progress, folder }, ...previous].slice(0, 200));
 }
 
-export async function submitFiles(config, files, links, extension, cookie, onProgress) {
+export async function submitFiles(config, files, links, cookie, onProgress) {
   const results = [];
-  const planned = previewNames(
-    files.map((file) => file.name),
-    extension,
-  );
-  for (const [i, { name, originalName }] of planned.entries()) {
+  for (const [i, { name, id }] of files.entries()) {
     const folder = destination(config.trail);
     onProgress(i + 1, name);
-    const url = links.get(files[i].id);
+    const url = links.get(id);
     try {
       if (!url) throw Error('百度未返回下载链接');
       const { task } = await worker(config, '/api/transfers', {
         url,
-        name: originalName,
-        extension,
+        name,
         parentId: config.trail.at(-1)?.id ?? '',
         ...(cookie ? { cookie } : {}),
       });
@@ -41,13 +32,12 @@ export async function submitFiles(config, files, links, extension, cookie, onPro
         phase: task.phase,
         progress: task.progress,
         name,
-        originalName,
         folder,
       };
       remember(saved);
       results.push(saved);
     } catch (error) {
-      results.push({ name, originalName, folder, error: error.message });
+      results.push({ name, folder, error: error.message });
     }
   }
   return results;
@@ -72,7 +62,6 @@ export async function history(ui, config, tasks = recent()) {
     const count = tasks.filter((t) => t.id).length;
     const rows = tasks.map(
       (task) => `<div class="row">${icon('file')}<div>${esc(task.name)}
-      ${task.originalName && task.originalName !== task.name ? `<small>原名 ${esc(task.originalName)}</small>` : ''}
       <small>${esc(task.folder)}</small></div>
       <span class="${task.error || task.phase === 'PHASE_TYPE_ERROR' ? 'failed' : ''}">${esc(status(task))}</span></div>`,
     );

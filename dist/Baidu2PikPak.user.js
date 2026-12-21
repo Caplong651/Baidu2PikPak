@@ -2,7 +2,7 @@
 // @name           Baidu2PikPak
 // @namespace      https://github.com/Caplong651/Baidu2PikPak
 // @author         Caplong651
-// @version        1.0.2
+// @version        1.0.3
 // @description    选中百度网盘文件，直接转存到你的 PikPak 文件夹。
 // @homepageURL    https://github.com/Caplong651/Baidu2PikPak
 // @license        AGPL-3.0-or-later
@@ -38,7 +38,7 @@
   var icon_default = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">\n  <rect width="64" height="64" rx="17" fill="#30323a"/>\n  <rect x="1.5" y="1.5" width="61" height="61" rx="15.5" stroke="#ffffff" stroke-opacity=".16"/>\n  <path d="M19 44a10 10 0 0 1-2-19.8 15 15 0 0 1 28-2.5" stroke="#fcfdff" stroke-width="5.5" stroke-linecap="round"/>\n  <path d="M27 37h25m-10-10 10 10-10 10" stroke="#c1c8d5" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>\n</svg>\n';
 
   // userscript/ui.css
-  var ui_default = ":host {\n  all: initial;\n  color-scheme: light;\n  --ink: #202228;\n  --muted: #626773;\n  --accent: #41454f;\n  --line: #dfe2e9;\n  --soft: #edf0f5;\n  --surface: #f8f9fc;\n  --ash: linear-gradient(175deg, #444750, #2b2d34 85%);\n  --rim: inset 0 1px 0 #ffffff38, 0 1px 2px #17192126, 0 3px 7px #1719210d;\n  font:\n    14px/1.55 system-ui,\n    'Microsoft YaHei',\n    sans-serif;\n  color: var(--ink);\n}\n* {\n  box-sizing: border-box;\n}\nsvg {\n  display: block;\n  flex: none;\n  width: 19px;\n  height: 19px;\n}\nbutton,\ninput {\n  color: inherit;\n  font: inherit;\n}\nbutton {\n  background: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  border: 0;\n  border-radius: 10px;\n  min-height: 36px;\n  padding: 7px 12px;\n  cursor: pointer;\n  font-weight: 550;\n  transition:\n    background-color 0.15s,\n    box-shadow 0.15s;\n}\nbutton:hover {\n  background: var(--soft);\n}\nbutton:disabled {\n  cursor: default;\n  opacity: 0.55;\n}\n:focus-visible {\n  outline: 2px solid #686f7d;\n  outline-offset: 2px;\n}\nnav {\n  display: flex;\n  align-items: center;\n  gap: 2px;\n  position: fixed;\n  bottom: 24px;\n  right: 24px;\n  padding: 6px;\n  box-shadow:\n    inset 0 1px 0 white,\n    0 2px 5px #1719210d,\n    0 10px 28px #181b2621;\n  border: 1px solid #d5d9e1;\n  background: linear-gradient(180deg, #fff, #f2f4f8);\n  border-radius: 19px;\n  z-index: 2147483646;\n}\nnav button {\n  padding: 9px;\n  color: var(--accent);\n}\nnav .save,\n.primary {\n  background: var(--ash);\n  color: #fcfdff;\n  border: 1px solid #282b32;\n  box-shadow: var(--rim);\n}\nnav .save {\n  padding: 6px 15px 6px 6px;\n  border-radius: 13px;\n  margin-right: 4px;\n}\nnav .save:hover,\n.primary:hover {\n  background: linear-gradient(175deg, #373a42, #202228);\n}\nnav .save:active,\n.primary:active {\n  background: #25272e;\n  box-shadow: inset 0 2px 4px #0003;\n}\n.save svg {\n  width: 30px;\n  height: 30px;\n}\n.save svg rect {\n  display: none;\n}\ndialog {\n  padding: 0;\n  width: min(494px, calc(100vw - 24px));\n  max-height: calc(100dvh - 28px);\n  border: 1px solid #ffffffde;\n  box-shadow:\n    0 0 0 1px #23283418,\n    0 5px 14px #17192112,\n    0 24px 70px #14172138;\n  border-radius: 22px;\n  background: linear-gradient(160deg, #fff 2%, var(--surface) 55%, #f3f5f9);\n  color: var(--ink);\n  font: inherit;\n  overscroll-behavior: contain;\n  overflow: auto;\n}\ndialog::backdrop {\n  background: #1c1e2752;\n  backdrop-filter: blur(5px) saturate(65%);\n}\nheader,\nfooter,\n.row,\n.path,\n.crumbs,\n.line,\n.check {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\nheader {\n  padding: 17px 24px;\n  background: linear-gradient(180deg, #fff, #f6f7fa);\n  border-bottom: 1px solid var(--line);\n  box-shadow: 0 1px 0 white;\n  font-size: 16px;\n  letter-spacing: -0.3px;\n}\nheader > svg {\n  width: 32px;\n  height: 32px;\n}\n#close {\n  margin-left: auto;\n  padding: 8px;\n  color: var(--muted);\n}\nmain {\n  padding: 20px 26px 24px;\n}\nh2 {\n  margin: 0 0 16px;\n  font-size: 22px;\n  letter-spacing: -0.45px;\n  line-height: 1.35;\n}\np {\n  margin: 8px 0;\n  color: var(--muted);\n  overflow-wrap: anywhere;\n}\nsmall,\n.hint {\n  color: var(--muted);\n  font-size: 12px;\n  font-weight: 400;\n}\nsmall {\n  display: block;\n  overflow-wrap: anywhere;\n}\n.field {\n  display: block;\n  margin: 15px 0 6px;\n  font-weight: 600;\n}\n.field span {\n  font-size: 12px;\n  font-weight: 400;\n  color: var(--muted);\n  margin-left: 6px;\n}\ninput:not([type='checkbox']) {\n  width: 100%;\n  padding: 10px 12px;\n  border-radius: 10px;\n  border: 1px solid #cfd3dc;\n  background: white;\n  box-shadow:\n    inset 0 1px 3px #2429390a,\n    0 1px 0 white;\n  line-height: 1.5;\n  margin-top: 6px;\n  font-weight: 400;\n}\ninput:not([type='checkbox']):focus {\n  outline: none;\n  border-color: #777e8d;\n  box-shadow:\n    0 0 0 3px #656c801c,\n    inset 0 1px 3px #24293908;\n}\ninput::placeholder {\n  color: #777d89;\n}\ninput[type='checkbox'] {\n  accent-color: var(--accent);\n  width: 16px;\n  height: 16px;\n  margin: 0;\n  flex: none;\n}\n.check {\n  font-size: 13px;\n  cursor: pointer;\n  margin-top: 14px;\n}\n.error {\n  color: #b73839;\n  font-size: 13px;\n}\n.error:empty {\n  display: none;\n}\nfooter {\n  justify-content: flex-end;\n  margin-top: 22px;\n  gap: 12px;\n}\nfooter button {\n  min-height: 42px;\n  padding: 9px 20px;\n}\n#cancel {\n  color: var(--accent);\n  border: 1px solid #d7dae2;\n  background: linear-gradient(#fff, #f9fafc);\n  box-shadow: 0 1px 2px #1719210a;\n}\n#cancel:hover {\n  background: var(--soft);\n}\n.path {\n  background: linear-gradient(110deg, #e9ecf2, #f2f4f8);\n  border: 1px solid var(--line);\n  box-shadow: inset 0 1px 0 #ffffffab;\n  padding: 13px 14px;\n  border-radius: 12px;\n  color: var(--accent);\n  font-weight: 600;\n  overflow-wrap: anywhere;\n}\n.line {\n  justify-content: space-between;\n  margin: 18px 0 9px;\n  font-size: 13px;\n}\n.list {\n  max-height: min(32dvh, 300px);\n  overflow: auto;\n  border-radius: 12px;\n  border: 1px solid var(--line);\n  background: #ffffffed;\n  box-shadow: 0 1px 3px #20232e06;\n  overscroll-behavior: contain;\n}\n.list > p {\n  padding: 18px;\n  text-align: center;\n}\n.row {\n  border-radius: 0;\n  width: 100%;\n  text-align: left;\n  justify-content: flex-start;\n  padding: 12px 14px;\n  font-size: 13px;\n  font-weight: 500;\n  overflow-wrap: anywhere;\n}\n.row + .row {\n  border-top: 1px solid var(--line);\n}\n.row > svg {\n  color: var(--muted);\n}\n.row > div {\n  flex: 1;\n  min-width: 0;\n}\n.row > span {\n  max-width: 42%;\n  color: var(--accent);\n  font-size: 12px;\n}\n.row .failed {\n  color: #b73839;\n}\n.crumbs {\n  flex-wrap: wrap;\n  gap: 2px;\n  margin: 0 0 10px;\n}\n.crumbs button,\n.more {\n  color: var(--accent);\n  padding: 4px;\n  overflow-wrap: anywhere;\n  text-align: left;\n  min-height: 30px;\n}\n.crumbs svg {\n  width: 14px;\n  color: #898f9a;\n}\n.loading {\n  height: 4px;\n  margin: 24px 0 5px;\n  background: linear-gradient(90deg, var(--line), var(--accent), var(--line));\n  background-size: 200%;\n  animation: slide 1s infinite linear;\n  border-radius: 6px;\n}\n@keyframes slide {\n  to {\n    background-position: 200%;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .loading {\n    animation: none;\n  }\n}\n@media (max-width: 520px) {\n  nav {\n    right: 12px;\n    bottom: 12px;\n  }\n  main {\n    padding: 16px;\n  }\n  header {\n    padding: 12px 16px;\n  }\n  footer button {\n    padding: 8px 14px;\n  }\n}\n";
+  var ui_default = ":host {\n  all: initial;\n  color-scheme: light;\n  --ink: #202228;\n  --muted: #626773;\n  --accent: #41454f;\n  --line: #dfe2e9;\n  --soft: #edf0f5;\n  --surface: #f8f9fc;\n  --ash: linear-gradient(175deg, #444750, #2b2d34 85%);\n  --rim: inset 0 1px 0 #ffffff38, 0 1px 2px #17192126, 0 3px 7px #1719210d;\n  font:\n    14px/1.55 system-ui,\n    'Microsoft YaHei',\n    sans-serif;\n  color: var(--ink);\n}\n* {\n  box-sizing: border-box;\n}\nsvg {\n  display: block;\n  flex: none;\n  width: 19px;\n  height: 19px;\n}\nbutton,\ninput {\n  color: inherit;\n  font: inherit;\n}\nbutton {\n  background: none;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  border: 0;\n  border-radius: 10px;\n  min-height: 36px;\n  padding: 7px 12px;\n  cursor: pointer;\n  font-weight: 550;\n  transition:\n    background-color 0.15s,\n    box-shadow 0.15s;\n}\nbutton:hover {\n  background: var(--soft);\n}\nbutton:disabled {\n  cursor: default;\n  opacity: 0.55;\n}\n:focus-visible {\n  outline: 2px solid #686f7d;\n  outline-offset: 2px;\n}\nnav {\n  display: flex;\n  align-items: center;\n  gap: 2px;\n  position: fixed;\n  bottom: 24px;\n  right: 24px;\n  padding: 6px;\n  box-shadow:\n    inset 0 1px 0 white,\n    0 2px 5px #1719210d,\n    0 10px 28px #181b2621;\n  border: 1px solid #d5d9e1;\n  background: linear-gradient(180deg, #fff, #f2f4f8);\n  border-radius: 19px;\n  z-index: 2147483646;\n}\nnav button {\n  padding: 9px;\n  color: var(--accent);\n}\nnav .save,\n.primary {\n  background: var(--ash);\n  color: #fcfdff;\n  border: 1px solid #282b32;\n  box-shadow: var(--rim);\n}\nnav .save {\n  padding: 6px 15px 6px 6px;\n  border-radius: 13px;\n  margin-right: 4px;\n}\nnav .save:hover,\n.primary:hover {\n  background: linear-gradient(175deg, #373a42, #202228);\n}\nnav .save:active,\n.primary:active {\n  background: #25272e;\n  box-shadow: inset 0 2px 4px #0003;\n}\n.save svg {\n  width: 30px;\n  height: 30px;\n}\n.save svg rect {\n  display: none;\n}\ndialog {\n  padding: 0;\n  width: min(494px, calc(100vw - 24px));\n  max-height: calc(100dvh - 28px);\n  border: 1px solid #ffffffde;\n  box-shadow:\n    0 0 0 1px #23283418,\n    0 5px 14px #17192112,\n    0 24px 70px #14172138;\n  border-radius: 22px;\n  background: linear-gradient(160deg, #fff 2%, var(--surface) 55%, #f3f5f9);\n  color: var(--ink);\n  font: inherit;\n  overscroll-behavior: contain;\n  overflow: auto;\n}\ndialog::backdrop {\n  background: #1c1e2752;\n  backdrop-filter: blur(5px) saturate(65%);\n}\nheader,\nfooter,\n.row,\n.path,\n.crumbs,\n.line,\n.check {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\nheader {\n  padding: 17px 24px;\n  background: linear-gradient(180deg, #fff, #f6f7fa);\n  border-bottom: 1px solid var(--line);\n  box-shadow: 0 1px 0 white;\n  font-size: 16px;\n  letter-spacing: -0.3px;\n}\nheader > svg {\n  width: 32px;\n  height: 32px;\n}\n#close {\n  margin-left: auto;\n  padding: 8px;\n  color: var(--muted);\n}\nmain {\n  padding: 20px 26px 24px;\n}\nh2 {\n  margin: 0 0 16px;\n  font-size: 22px;\n  letter-spacing: -0.45px;\n  line-height: 1.35;\n}\np {\n  margin: 8px 0;\n  color: var(--muted);\n  overflow-wrap: anywhere;\n}\nsmall,\n.hint {\n  color: var(--muted);\n  font-size: 12px;\n  font-weight: 400;\n}\nsmall {\n  display: block;\n  overflow-wrap: anywhere;\n}\n.field {\n  display: block;\n  margin: 15px 0 6px;\n  font-weight: 600;\n}\ninput:not([type='checkbox']) {\n  width: 100%;\n  padding: 10px 12px;\n  border-radius: 10px;\n  border: 1px solid #cfd3dc;\n  background: white;\n  box-shadow:\n    inset 0 1px 3px #2429390a,\n    0 1px 0 white;\n  line-height: 1.5;\n  margin-top: 6px;\n  font-weight: 400;\n}\ninput:not([type='checkbox']):focus {\n  outline: none;\n  border-color: #777e8d;\n  box-shadow:\n    0 0 0 3px #656c801c,\n    inset 0 1px 3px #24293908;\n}\ninput::placeholder {\n  color: #777d89;\n}\ninput[type='checkbox'] {\n  accent-color: var(--accent);\n  width: 16px;\n  height: 16px;\n  margin: 0;\n  flex: none;\n}\n.check {\n  font-size: 13px;\n  cursor: pointer;\n  margin-top: 14px;\n}\n.error {\n  color: #b73839;\n  font-size: 13px;\n}\n.error:empty {\n  display: none;\n}\nfooter {\n  justify-content: flex-end;\n  margin-top: 22px;\n  gap: 12px;\n}\nfooter button {\n  min-height: 42px;\n  padding: 9px 20px;\n}\n#cancel {\n  color: var(--accent);\n  border: 1px solid #d7dae2;\n  background: linear-gradient(#fff, #f9fafc);\n  box-shadow: 0 1px 2px #1719210a;\n}\n#cancel:hover {\n  background: var(--soft);\n}\n.path {\n  background: linear-gradient(110deg, #e9ecf2, #f2f4f8);\n  border: 1px solid var(--line);\n  box-shadow: inset 0 1px 0 #ffffffab;\n  padding: 13px 14px;\n  border-radius: 12px;\n  color: var(--accent);\n  font-weight: 600;\n  overflow-wrap: anywhere;\n}\n.line {\n  justify-content: space-between;\n  margin: 18px 0 9px;\n  font-size: 13px;\n}\n.list {\n  max-height: min(32dvh, 300px);\n  overflow: auto;\n  border-radius: 12px;\n  border: 1px solid var(--line);\n  background: #ffffffed;\n  box-shadow: 0 1px 3px #20232e06;\n  overscroll-behavior: contain;\n}\n.list > p {\n  padding: 18px;\n  text-align: center;\n}\n.row {\n  border-radius: 0;\n  width: 100%;\n  text-align: left;\n  justify-content: flex-start;\n  padding: 12px 14px;\n  font-size: 13px;\n  font-weight: 500;\n  overflow-wrap: anywhere;\n}\n.row + .row {\n  border-top: 1px solid var(--line);\n}\n.row > svg {\n  color: var(--muted);\n}\n.row > div {\n  flex: 1;\n  min-width: 0;\n}\n.row > span {\n  max-width: 42%;\n  color: var(--accent);\n  font-size: 12px;\n}\n.row .failed {\n  color: #b73839;\n}\n.crumbs {\n  flex-wrap: wrap;\n  gap: 2px;\n  margin: 0 0 10px;\n}\n.crumbs button,\n.more {\n  color: var(--accent);\n  padding: 4px;\n  overflow-wrap: anywhere;\n  text-align: left;\n  min-height: 30px;\n}\n.crumbs svg {\n  width: 14px;\n  color: #898f9a;\n}\n.loading {\n  height: 4px;\n  margin: 24px 0 5px;\n  background: linear-gradient(90deg, var(--line), var(--accent), var(--line));\n  background-size: 200%;\n  animation: slide 1s infinite linear;\n  border-radius: 6px;\n}\n@keyframes slide {\n  to {\n    background-position: 200%;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .loading {\n    animation: none;\n  }\n}\n@media (max-width: 520px) {\n  nav {\n    right: 12px;\n    bottom: 12px;\n  }\n  main {\n    padding: 16px;\n  }\n  header {\n    padding: 12px 16px;\n  }\n  footer button {\n    padding: 8px 14px;\n  }\n}\n";
 
   // userscript/ui.js
   var shapes = {
@@ -190,7 +190,7 @@
       ...GM_getValue("settings", {})
     };
   }
-  function request(url, options2 = {}) {
+  function request(url, options = {}) {
     const origin = new URL(url).origin;
     return new Promise((resolve, reject) => {
       GM_xmlhttpRequest({
@@ -199,7 +199,7 @@
         anonymous: true,
         redirect: "error",
         url,
-        ...options2,
+        ...options,
         onerror: () => reject(Error("连接失败，请检查网络和脚本的域名权限")),
         ontimeout: () => reject(Error("请求超时，请先查看 PikPak 任务，避免重复提交")),
         onload(response) {
@@ -334,37 +334,6 @@
     });
   }
 
-  // shared/filenames.js
-  function normalizeExtension(value = "") {
-    if (typeof value !== "string") throw new Error("后缀必须是文字，例如 7z 或 .zip");
-    const input = value.trim();
-    if (!input) return "";
-    const extension = input.startsWith(".") ? input : "." + input;
-    if (extension.length > 40 || !/^\.[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*$/.test(extension)) {
-      throw new Error("后缀格式无效，请填写 7z、.zip、tar.gz 等，不要包含路径、空格或特殊符号");
-    }
-    return extension;
-  }
-  function replaceExtension(name, value = "") {
-    const extension = normalizeExtension(value);
-    if (!extension) return name;
-    const dot = name.lastIndexOf(".");
-    const output = (dot > 0 ? name.slice(0, dot) : name) + extension;
-    if (output.length > 255) throw new Error("修改后文件名超过 255 个字符，请缩短后缀");
-    return output;
-  }
-  function previewNames(names, value = "") {
-    const extension = normalizeExtension(value);
-    const output = names.map((originalName) => ({
-      originalName,
-      name: replaceExtension(originalName, extension)
-    }));
-    if (extension && new Set(output.map((item) => item.name)).size !== output.length) {
-      throw new Error("修改后有文件重名，请分批转存这些文件");
-    }
-    return output;
-  }
-
   // userscript/views.js
   function destination(trail) {
     return ["PikPak", ...trail.map((item) => item.name)].join(" / ");
@@ -478,37 +447,16 @@
     const power = Math.min(4, Math.floor(Math.log2(bytes) / 10));
     return (bytes / 1024 ** power).toFixed(power ? 1 : 0) + " " + ["B", "KB", "MB", "GB", "TB"][power];
   }
-  function options(ui, files, trail) {
-    const names = files.map((file) => file.name);
+  function confirmTransfer(ui, files, trail) {
+    const rows = files.map(
+      ({ name, size }) => `<div class="row">${icon("file")}<div>${escape(name)}</div><small>${sizeLabel(size)}</small></div>`
+    );
     return ui.prompt({
       title: "确认转存",
       confirm: "开始转存 " + icon("arrow"),
       html: `<div class="path">${icon("folder")}${escape(destination(trail))}</div>
-      <label class="field">修改后缀<span>可选 · 仅本次生效</span>
-        <input id="suffix" maxlength="40" autocomplete="off" placeholder="留空保持原名，例如 7z 或 .zip">
-      </label>
-      <small>替换最后一段后缀，只改保存名称，文件内容不变。</small>
-      <div class="line"><b>文件预览</b><small>${names.length} 个文件</small></div>
-      <div id="preview" class="list"></div>`,
-      setup({ find, error, ok }) {
-        const field = find("#suffix");
-        field.oninput = () => {
-          try {
-            const planned = previewNames(names, field.value);
-            find("#preview").innerHTML = planned.map(
-              ({ name, originalName }, i) => `<div class="row">${icon("file")}<div>${escape(name)}${name === originalName ? "" : `<small>原名 ${escape(originalName)}</small>`}</div><small>${sizeLabel(files[i].size)}</small></div>`
-            ).join("");
-            error("");
-            ok.disabled = false;
-          } catch (e) {
-            find("#preview").textContent = "";
-            error(e.message);
-            ok.disabled = true;
-          }
-        };
-        field.oninput();
-      },
-      submit: (find) => ({ extension: normalizeExtension(find("#suffix").value) })
+      <div class="line"><b>文件预览</b><small>${files.length} 个文件</small></div>
+      <div class="list">${rows.join("")}</div>`
     });
   }
 
@@ -517,29 +465,21 @@
     return GM_getValue("history", []).slice(0, 30);
   }
   function remember(task) {
-    const { id, name, originalName, phase, progress, folder } = task;
+    const { id, name, phase, progress, folder } = task;
     const previous = GM_getValue("history", []).filter((item) => item.id !== id);
-    GM_setValue(
-      "history",
-      [{ id, name, originalName, phase, progress, folder }, ...previous].slice(0, 200)
-    );
+    GM_setValue("history", [{ id, name, phase, progress, folder }, ...previous].slice(0, 200));
   }
-  async function submitFiles(config, files, links2, extension, cookie, onProgress) {
+  async function submitFiles(config, files, links2, cookie, onProgress) {
     const results = [];
-    const planned = previewNames(
-      files.map((file) => file.name),
-      extension
-    );
-    for (const [i, { name, originalName }] of planned.entries()) {
+    for (const [i, { name, id }] of files.entries()) {
       const folder = destination(config.trail);
       onProgress(i + 1, name);
-      const url = links2.get(files[i].id);
+      const url = links2.get(id);
       try {
         if (!url) throw Error("百度未返回下载链接");
         const { task } = await worker(config, "/api/transfers", {
           url,
-          name: originalName,
-          extension,
+          name,
           parentId: config.trail.at(-1)?.id ?? "",
           ...cookie ? { cookie } : {}
         });
@@ -549,13 +489,12 @@
           phase: task.phase,
           progress: task.progress,
           name,
-          originalName,
           folder
         };
         remember(saved);
         results.push(saved);
       } catch (error) {
-        results.push({ name, originalName, folder, error: error.message });
+        results.push({ name, folder, error: error.message });
       }
     }
     return results;
@@ -578,7 +517,6 @@
       const count = tasks.filter((t) => t.id).length;
       const rows = tasks.map(
         (task) => `<div class="row">${icon("file")}<div>${escape(task.name)}
-      ${task.originalName && task.originalName !== task.name ? `<small>原名 ${escape(task.originalName)}</small>` : ""}
       <small>${escape(task.folder)}</small></div>
       <span class="${task.error || task.phase === "PHASE_TYPE_ERROR" ? "failed" : ""}">${escape(status(task))}</span></div>`
       );
@@ -617,8 +555,7 @@
     if (!config) return;
     if (config.askFolder) config = await chooseFolder(ui, config);
     if (!config) return;
-    const plan = await options(ui, files, config.trail);
-    if (!plan) return;
+    if (!await confirmTransfer(ui, files, config.trail)) return;
     ui.loading("获取百度下载链接", "如有授权页面打开，请在新标签页确认。");
     const sources = await links(files, config.appKey);
     const cookie = config.withCookie ? await loginCookie() : "";
@@ -626,7 +563,6 @@
       config,
       files,
       sources,
-      plan.extension,
       cookie,
       (index, name) => ui.loading(`正在提交 ${index} / ${files.length}`, name)
     );
